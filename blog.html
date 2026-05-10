@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Блог — CryptoScope</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .featured {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .featured-main {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s;
+      cursor: pointer;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .featured-main:hover {
+      border-color: var(--accent);
+    }
+
+    .featured-main::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at top right, rgba(88, 166, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom left, rgba(255, 180, 84, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .featured-main::after {
+      content: '';
+      position: absolute;
+      top: 40px;
+      right: 40px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      opacity: 0.3;
+      filter: blur(40px);
+      pointer-events: none;
+    }
+
+    .featured-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .featured-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 4px 10px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(88, 166, 255, 0.2);
+      border-radius: 100px;
+    }
+
+    .featured-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-mute);
+    }
+
+    .featured-main h2 {
+      font-size: clamp(24px, 3.5vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .featured-main p {
+      color: var(--text-dim);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 540px;
+      position: relative;
+    }
+
+    .featured-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    .author-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--bg);
+    }
+
+    .author-name { font-size: 13px; font-weight: 500; }
+    .author-meta { font-size: 12px; color: var(--text-mute); font-family: 'JetBrains Mono', monospace; }
+
+    .featured-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .side-article {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      transition: all 0.2s;
+      cursor: pointer;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .side-article:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-card-hover);
+    }
+
+    .side-article h3 {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 10px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .side-article p {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Сетка остальных статей */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .article-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .article-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+    }
+
+    .article-thumb {
+      height: 140px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .article-thumb-1 { background: linear-gradient(135deg, #1a1d2e, #2c3142), radial-gradient(circle at 30% 50%, rgba(88, 166, 255, 0.3), transparent 50%); }
+    .article-thumb-2 { background: linear-gradient(135deg, #1d2a1f, #2a3a2c), radial-gradient(circle at 70% 30%, rgba(63, 185, 80, 0.3), transparent 50%); }
+    .article-thumb-3 { background: linear-gradient(135deg, #2e1a1d, #422c30), radial-gradient(circle at 50% 70%, rgba(248, 81, 73, 0.25), transparent 50%); }
+    .article-thumb-4 { background: linear-gradient(135deg, #2a1a2e, #3d2c42), radial-gradient(circle at 20% 50%, rgba(255, 180, 84, 0.3), transparent 50%); }
+    .article-thumb-5 { background: linear-gradient(135deg, #1a2e2a, #2c423d), radial-gradient(circle at 80% 20%, rgba(20, 241, 149, 0.25), transparent 50%); }
+    .article-thumb-6 { background: linear-gradient(135deg, #1a1d2e, #2a2c42), radial-gradient(circle at 50% 50%, rgba(124, 100, 220, 0.3), transparent 50%); }
+
+    .article-thumb-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .article-symbol {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+    }
+
+    .article-time {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      padding: 3px 8px;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      border-radius: 4px;
+    }
+
+    .article-body {
+      padding: 20px;
+    }
+
+    .article-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-mute);
+      margin-bottom: 10px;
+    }
+
+    .article-body h3 {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .article-body p {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .article-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-mute);
+    }
+
+    @media (max-width: 968px) {
+      .featured { grid-template-columns: 1fr; }
+      .articles-grid { grid-template-columns: 1fr; }
+      .featured-main { padding: 28px; min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">CS</span>
+      <span>CryptoScope</span>
+    </a>
+    <nav>
+      <ul class="nav">
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="kursy.html">Курсы</a></li>
+        <li><a href="portfel.html">Портфель</a></li>
+        <li><a href="blog.html" class="active">Блог</a></li>
+        <li><a href="kontakty.html">Контакты</a></li>
+      </ul>
+    </nav>
+    <a href="portfel.html" class="btn-cta">Начать →</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="page-header">
+    <div class="page-eyebrow">Журнал · Май 2026</div>
+    <h1 class="page-title">Аналитика и обучение</h1>
+    <p class="page-subtitle">
+      Разборы рыночных трендов, гайды для новичков и инвестиционные стратегии —
+      на понятном языке, без хайпа и обещаний быстрого обогащения.
+    </p>
+  </div>
+
+  <!-- ИЗБРАННОЕ -->
+  <section class="featured">
+    <article class="featured-main">
+      <div class="featured-meta">
+        <span class="featured-tag">★ Главное</span>
+        <span class="featured-date">07.05.2026 · 12 мин чтения</span>
+      </div>
+      <h2>Как составить первый криптопортфель: пошаговое руководство для новичков</h2>
+      <p>
+        Большой гайд: с чего начать, как определить рисковую толерантность,
+        какой долей капитала рисковать и как распределить активы между Bitcoin,
+        альткоинами и стейблкоинами. Реальные цифры, никаких «10x за неделю».
+      </p>
+      <div class="featured-author">
+        <div class="author-avatar">АТ</div>
+        <div>
+          <div class="author-name">Александр Терехов</div>
+          <div class="author-meta">Аналитик · CryptoScope</div>
+        </div>
+      </div>
+    </article>
+
+    <div class="featured-side">
+      <article class="side-article">
+        <span class="featured-tag" style="align-self: flex-start;">Безопасность</span>
+        <h3>Как защитить криптовалюту: разбор основных угроз</h3>
+        <p>Холодные кошельки, seed-фразы, фишинг и социальная инженерия.</p>
+        <div class="author-meta">05.05.2026 · 8 мин</div>
+      </article>
+      <article class="side-article">
+        <span class="featured-tag" style="align-self: flex-start;">Анализ</span>
+        <h3>Bitcoin после халвинга: что ждать в 2026 году</h3>
+        <p>Исторические данные, прогнозы аналитиков и сценарии развития.</p>
+        <div class="author-meta">03.05.2026 · 6 мин</div>
+      </article>
+    </div>
+  </section>
+
+  <div class="section-label">— Все статьи</div>
+
+  <section class="articles-grid">
+
+    <article class="article-card">
+      <div class="article-thumb article-thumb-1">
+        <div class="article-thumb-pattern"></div>
+        <div class="article-symbol">₿</div>
+        <div class="article-time">5 мин</div>
+      </div>
+      <div class="article-body">
+        <div class="article-tag">Основы</div>
+        <h3>Что такое блокчейн простыми словами</h3>
+        <p>Разбираем технологию на бытовых примерах. Без формул, без сложных терминов — только то, что нужно понять начинающему.</p>
+        <div class="article-foot">
+          <span>А. Терехов</span>
+          <span>02.05.2026</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="article-card">
+      <div class="article-thumb article-thumb-2">
+        <div class="article-thumb-pattern"></div>
+        <div class="article-symbol">📈</div>
+        <div class="article-time">9 мин</div>
+      </div>
+      <div class="article-body">
+        <div class="article-tag">Торговля</div>
+        <h3>Как читать криптографики: основы технического анализа</h3>
+        <p>Свечи, тренды, уровни поддержки и сопротивления. Базовый набор инструментов трейдера для тех, кто только начинает.</p>
+        <div class="article-foot">
+          <span>А. Терехов</span>
+          <span>28.04.2026</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="article-card">
+      <div class="article-thumb article-thumb-3">
+        <div class="article-thumb-pattern"></div>
+        <div class="article-symbol">⚠</div>
+        <div class="article-time">7 мин</div>
+      </div>
+      <div class="article-body">
+        <div class="article-tag">Ошибки</div>
+        <h3>5 главных ошибок начинающих инвесторов в крипту</h3>
+        <p>FOMO, эмоциональные продажи, всё-яйца-в-одной-корзине и другие классические грабли. Как их распознать и обойти.</p>
+        <div class="article-foot">
+          <span>А. Терехов</span>
+          <span>25.04.2026</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="article-card">
+      <div class="article-thumb article-thumb-4">
+        <div class="article-thumb-pattern"></div>
+        <div class="article-symbol">Ξ</div>
+        <div class="article-time">11 мин</div>
+      </div>
+      <div class="article-body">
+        <div class="article-tag">Ethereum</div>
+        <h3>Ethereum 2.0 и Proof-of-Stake: что изменилось</h3>
+        <p>Переход на PoS, стейкинг ETH, влияние на эмиссию и комиссии. Что это значит для держателей и инвесторов.</p>
+        <div class="article-foot">
+          <span>А. Терехов</span>
+          <span>22.04.2026</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="article-card">
+      <div class="article-thumb article-thumb-5">
+        <div class="article-thumb-pattern"></div>
+        <div class="article-symbol">$</div>
+        <div class="article-time">6 мин</div>
+      </div>
+      <div class="article-body">
+        <div class="article-tag">Стейблкоины</div>
+        <h3>USDT, USDC, DAI: как выбрать стейблкоин</h3>
+        <p>Сравнение основных стабильных монет: обеспечение, регуляция, риски. Какой выбрать для хранения и переводов.</p>
+        <div class="article-foot">
+          <span>А. Терехов</span>
+          <span>18.04.2026</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="article-card">
+      <div class="article-thumb article-thumb-6">
+        <div class="article-thumb-pattern"></div>
+        <div class="article-symbol">🔒</div>
+        <div class="article-time">10 мин</div>
+      </div>
+      <div class="article-body">
+        <div class="article-tag">Безопасность</div>
+        <h3>Холодные кошельки: гайд по аппаратным устройствам</h3>
+        <p>Ledger, Trezor, SafePal — сравнение моделей, плюсы и минусы. Когда холодный кошелёк действительно нужен.</p>
+        <div class="article-foot">
+          <span>А. Терехов</span>
+          <span>14.04.2026</span>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">CS</span>
+          <span>CryptoScope</span>
+        </a>
+        <p>Аналитическая платформа для отслеживания криптовалют, ведения портфеля и обучения инвестированию.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Продукт</h4>
+        <ul>
+          <li><a href="kursy.html">Курсы</a></li>
+          <li><a href="portfel.html">Портфель</a></li>
+          <li><a href="blog.html">Блог</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Компания</h4>
+        <ul>
+          <li><a href="kontakty.html">Контакты</a></li>
+          <li><a href="#">О проекте</a></li>
+          <li><a href="#">Команда</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <ul>
+          <li><a href="mailto:hello@cryptoscope.ru">hello@cryptoscope.ru</a></li>
+          <li><a href="https://t.me/cryptoscope_ru">Telegram</a></li>
+          <li><a href="#">ВКонтакте</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 CryptoScope. Учебный проект СЗИУ РАНХиГС.</span>
+      <span class="mono">v1.0.0 · BUILD 2026.05</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

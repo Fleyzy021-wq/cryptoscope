@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Контакты — CryptoScope</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 48px;
+      margin-bottom: 64px;
+    }
+
+    .channels {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .channel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .channel:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .channel-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(88, 166, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .channel-info { flex: 1; }
+    .channel-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-mute);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .channel-value {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .channel-meta {
+      font-size: 12px;
+      color: var(--text-mute);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .channel-arrow {
+      color: var(--text-mute);
+      transition: all 0.2s;
+    }
+
+    .channel:hover .channel-arrow {
+      color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    /* Форма */
+    .contact-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .contact-form h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .contact-form-sub {
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-mute);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-family: inherit;
+    }
+
+    .submit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .submit-row .hint {
+      font-size: 12px;
+      color: var(--text-mute);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* FAQ */
+    .faq-section {
+      border-top: 1px solid var(--border);
+      padding-top: 64px;
+    }
+
+    .faq-list {
+      max-width: 800px;
+      margin: 32px auto 0;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 20px 0;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.15s;
+    }
+
+    .faq-q:hover { color: var(--accent); }
+
+    .faq-toggle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: var(--text-mute);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-toggle {
+      color: var(--accent);
+      transform: rotate(45deg);
+    }
+
+    .faq-a {
+      color: var(--text-dim);
+      font-size: 15px;
+      line-height: 1.6;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 0;
+    }
+
+    .faq-item.open .faq-a {
+      max-height: 300px;
+      padding: 0 0 22px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 968px) {
+      .contact-layout { grid-template-columns: 1fr; gap: 32px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">CS</span>
+      <span>CryptoScope</span>
+    </a>
+    <nav>
+      <ul class="nav">
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="kursy.html">Курсы</a></li>
+        <li><a href="portfel.html">Портфель</a></li>
+        <li><a href="blog.html">Блог</a></li>
+        <li><a href="kontakty.html" class="active">Контакты</a></li>
+      </ul>
+    </nav>
+    <a href="portfel.html" class="btn-cta">Начать →</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="page-header">
+    <div class="page-eyebrow">Связь · ответ в течение 24 часов</div>
+    <h1 class="page-title">Свяжитесь с нами</h1>
+    <p class="page-subtitle">
+      Есть вопрос, предложение или нашли ошибку? Напишите нам любым удобным способом —
+      мы отвечаем быстро и по существу.
+    </p>
+  </div>
+
+  <div class="contact-layout">
+
+    <!-- Каналы связи -->
+    <div>
+      <div class="section-label">— Прямые контакты</div>
+      <div class="channels">
+        <a href="mailto:hello@cryptoscope.ru" class="channel">
+          <div class="channel-icon">✉</div>
+          <div class="channel-info">
+            <div class="channel-name">Email</div>
+            <div class="channel-value">hello@cryptoscope.ru</div>
+          </div>
+          <div class="channel-arrow">→</div>
+        </a>
+
+        <a href="https://t.me/cryptoscope_ru" class="channel">
+          <div class="channel-icon">⬢</div>
+          <div class="channel-info">
+            <div class="channel-name">Telegram</div>
+            <div class="channel-value">@cryptoscope_ru</div>
+            <div class="channel-meta">Чат поддержки · ежедневно</div>
+          </div>
+          <div class="channel-arrow">→</div>
+        </a>
+
+        <a href="#" class="channel">
+          <div class="channel-icon">⬣</div>
+          <div class="channel-info">
+            <div class="channel-name">ВКонтакте</div>
+            <div class="channel-value">vk.com/cryptoscope</div>
+          </div>
+          <div class="channel-arrow">→</div>
+        </a>
+
+        <div class="channel" style="cursor: default;">
+          <div class="channel-icon">⌖</div>
+          <div class="channel-info">
+            <div class="channel-name">Адрес</div>
+            <div class="channel-value">Санкт-Петербург, онлайн</div>
+            <div class="channel-meta">Часовой пояс: GMT+3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Форма -->
+    <form class="contact-form" id="contactForm">
+      <h2>Написать в поддержку</h2>
+      <div class="contact-form-sub">Все поля обязательны для заполнения</div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Имя</label>
+          <input type="text" placeholder="Александр" required>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field full">
+          <label>Тема обращения</label>
+          <select required>
+            <option value="">Выберите тему...</option>
+            <option>Вопрос по работе сервиса</option>
+            <option>Ошибка / баг</option>
+            <option>Предложение по функционалу</option>
+            <option>Сотрудничество</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Сообщение</label>
+          <textarea placeholder="Опишите ваш вопрос или предложение..." required></textarea>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <span class="hint">Отвечаем в течение 24 часов</span>
+        <button type="submit" class="btn-cta">Отправить сообщение →</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- FAQ -->
+  <section class="faq-section">
+    <div class="section-label">— Частые вопросы</div>
+    <h2 class="section-title">Возможно, ответ уже здесь</h2>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">CryptoScope — это биржа? <span class="faq-toggle">+</span></button>
+        <div class="faq-a">Нет. Мы не проводим финансовые операции, не храним ваши средства и не предоставляем услуги обмена. CryptoScope — аналитическая платформа, которая агрегирует открытые данные с публичных источников и помогает вести учёт собственного портфеля.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Сервис платный? <span class="faq-toggle">+</span></button>
+        <div class="faq-a">Базовый функционал — курсы, трекер портфеля до 10 монет, блог и обучение — полностью бесплатен. В будущем планируется премиум-подписка с расширенной аналитикой, но базовое использование останется бесплатным навсегда.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Где хранятся данные моего портфеля? <span class="faq-toggle">+</span></button>
+        <div class="faq-a">Данные портфеля хранятся локально в вашем браузере (LocalStorage). Мы не отправляем эти данные на сервер и не имеем к ним доступа. Если вы очистите кэш браузера — данные будут утеряны.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Откуда берутся курсы криптовалют? <span class="faq-toggle">+</span></button>
+        <div class="faq-a">Данные поступают с публичных API CoinGecko и CoinMarketCap — это крупнейшие агрегаторы рыночных данных по криптовалютам, которые в свою очередь собирают информацию с десятков ведущих бирж.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Подходит ли сервис для новичков? <span class="faq-toggle">+</span></button>
+        <div class="faq-a">Да, в первую очередь. Главная задача CryptoScope — помочь именно начинающим инвесторам. Интерфейс на русском, обучающие материалы написаны простым языком без сложных терминов, термины поясняются по ходу.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Можно ли использовать сайт как финансовую рекомендацию? <span class="faq-toggle">+</span></button>
+        <div class="faq-a">Нет. Вся информация на сайте носит исключительно образовательный и информационный характер. Мы не являемся лицензированным финансовым советником и не даём индивидуальных инвестиционных рекомендаций. Все решения вы принимаете самостоятельно и на свой риск.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast">✓ Сообщение отправлено! Мы ответим в течение 24 часов.</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">CS</span>
+          <span>CryptoScope</span>
+        </a>
+        <p>Аналитическая платформа для отслеживания криптовалют, ведения портфеля и обучения инвестированию.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Продукт</h4>
+        <ul>
+          <li><a href="kursy.html">Курсы</a></li>
+          <li><a href="portfel.html">Портфель</a></li>
+          <li><a href="blog.html">Блог</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Компания</h4>
+        <ul>
+          <li><a href="kontakty.html">Контакты</a></li>
+          <li><a href="#">О проекте</a></li>
+          <li><a href="#">Команда</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <ul>
+          <li><a href="mailto:hello@cryptoscope.ru">hello@cryptoscope.ru</a></li>
+          <li><a href="https://t.me/cryptoscope_ru">Telegram</a></li>
+          <li><a href="#">ВКонтакте</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 CryptoScope. Учебный проект СЗИУ РАНХиГС.</span>
+      <span class="mono">v1.0.0 · BUILD 2026.05</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // FAQ
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.faq-item').classList.toggle('open');
+    });
+  });
+
+  // Форма (макет — без реальной отправки)
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    e.target.reset();
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  });
+</script>
+
+</body>
+</html>
